@@ -275,6 +275,7 @@ pid_t startProcess(fun<void()> processMain, const ProcessOptions & options)
             }
         };
 
+        forgetSignalCallbacks();
         try {
 #ifdef __linux__
             /* Note that if the processMain changes credentials, this is too early
