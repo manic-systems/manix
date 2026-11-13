@@ -150,6 +150,7 @@ public:
     /* --- DerivationBuilder --- */
 
     std::optional<Descriptor> startBuild() override;
+    void startChild() override {}
     void awaitSetup() override {}
     BuilderExit unprepareBuild() override;
 
