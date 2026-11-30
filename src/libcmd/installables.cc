@@ -26,8 +26,11 @@
 #include <nlohmann/json.hpp>
 
 #include <iostream>
+#include <regex>
 
 namespace nix {
+
+static const std::regex attrPathRegex(R"((?:[a-zA-Z0-9_"-][a-zA-Z0-9_".,^\*-]*))", std::regex::ECMAScript);
 
 void completeFlakeInputAttrPath(
     AddCompletions & completions,
@@ -330,19 +333,20 @@ void completeFlakeRefWithFragment(
     /* Look for flake output attributes that match the
        prefix. */
     try {
+        bool isAttrPath = std::regex_match(prefix.begin(), prefix.end(), attrPathRegex);
         auto hash = prefix.find('#');
-        if (hash == std::string::npos) {
+        if (!isAttrPath && hash == std::string::npos) {
             completeFlakeRef(completions, evalState->store, prefix);
         } else {
             completions.setType(AddCompletions::Type::Attrs);
 
-            auto fragment = prefix.substr(hash + 1);
+            auto fragment = isAttrPath ? prefix : prefix.substr(hash + 1);
             std::string prefixRoot = "";
             if (fragment.starts_with(".")) {
                 fragment = fragment.substr(1);
                 prefixRoot = ".";
             }
-            auto flakeRefS = std::string(prefix.substr(0, hash));
+            auto flakeRefS = isAttrPath ? std::string("flake:default") : std::string(prefix.substr(0, hash));
 
             // TODO: ideally this would use the command base directory instead of assuming ".".
             auto flakeRef = parseFlakeRef(expandTilde(flakeRefS), std::filesystem::current_path().string());
@@ -381,7 +385,10 @@ void completeFlakeRefWithFragment(
                         /* Strip the attrpath prefix. */
                         attrPath2.erase(attrPath2.begin(), attrPath2.begin() + attrPathPrefix.size());
                         // FIXME: handle names with dots
-                        completions.add(flakeRefS + "#" + prefixRoot + attrPath2.to_string(*evalState));
+                        if (isAttrPath)
+                            completions.add(attrPath2.to_string(*evalState));
+                        else
+                            completions.add(flakeRefS + "#" + prefixRoot + attrPath2.to_string(*evalState));
                     }
                 }
             }
@@ -507,8 +514,11 @@ Installables SourceExprCommand::parseInstallables(ref<Store> store, std::vector<
             }
 
             try {
+                auto prefixS = std::string{prefix};
+                bool isAttrPath = std::regex_match(prefixS, attrPathRegex);
+                auto actualRef = isAttrPath ? "flake:default#" + prefixS : prefixS;
                 auto [flakeRef, fragment] =
-                    parseFlakeRefWithFragment(std::string{prefix}, absPath(getCommandBaseDir()));
+                    parseFlakeRefWithFragment(actualRef, absPath(getCommandBaseDir()));
                 result.push_back(
                     make_ref<InstallableFlake>(
                         this,
