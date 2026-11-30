@@ -101,21 +101,20 @@
         let
           makePkgs =
             crossSystem:
-            import nixpkgs {
-              localSystem = {
-                inherit system;
+            if crossSystem == null then
+              nixpkgs.legacyPackages.${system}
+            else
+              import nixpkgs {
+                localSystem = {
+                  inherit system;
+                };
+                crossSystem = {
+                  config = crossSystem;
+                }
+                // lib.optionalAttrs (crossSystem == "x86_64-w64-mingw32") {
+                  emulator = pkgs: "${pkgs.buildPackages.wineWow64Packages.stable}/bin/wine";
+                };
               };
-              crossSystem =
-                if crossSystem == null then
-                  null
-                else
-                  {
-                    config = crossSystem;
-                  }
-                  // lib.optionalAttrs (crossSystem == "x86_64-w64-mingw32") {
-                    emulator = pkgs: "${pkgs.buildPackages.wineWow64Packages.stable}/bin/wine";
-                  };
-            };
         in
         {
           native = makePkgs null;
@@ -334,7 +333,8 @@
                   crossSystem:
                   { }:
                   lib.optionalAttrs
-                    (linuxOnly -> nixpkgsFor.${system}.cross.${crossSystem}.stdenv.hostPlatform.isLinux)
+                    # this is truly awful, but beats instantiating nixpkgs 7 times
+                    (linuxOnly -> lib.hasSuffix "-linux" crossSystem)
                     {
                       # These attributes go right into `packages.<system>`.
                       "${pkgName}-${crossSystem}" = nixComponentsFor.${system}.cross.${crossSystem}.${pkgName};
