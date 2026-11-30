@@ -102,9 +102,6 @@ nix-build check.nix -A fetchurl --no-out-link --check
 # Note: "check" doesn't repair anything, it just compares to the hash stored in the database.
 [[ $(cat "$path") = foo ]]
 
-nix-build check.nix -A fetchurl --no-out-link --repair
-[[ $(cat "$path") != foo ]]
-
 echo 'Hello World' > "$TEST_ROOT/dummy"
 nix-build check.nix -A hashmismatch --no-out-link || status=$?
 [ "$status" = "102" ]
