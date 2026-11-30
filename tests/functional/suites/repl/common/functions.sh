@@ -82,6 +82,7 @@ filterReplOutput () {
       -e "s@$testDir@/path/to/repl/suite@g" \
       -e "s@$testDirNoUnderscores@/path/to/repl/suite@g" \
       -e "s@$nixVersion@<nix version>@g" \
+      -e "s@Manix <nix version>@Nix <nix version>@g" \
     | grep -vF $'warning: you don\'t have Internet access; disabling some network-dependent features' \
     ;
 }
