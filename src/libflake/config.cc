@@ -77,6 +77,11 @@ void ConfigFile::apply(const Settings & flakeSettings)
         else
             assert(false);
 
+        if (flakeSettings.rejectFlakeConfig) {
+            warn("ignoring untrusted flake configuration setting '%s' due to the '%s' setting.", name, "reject-flake-config");
+            continue;
+        }
+
         if (!whitelist.count(baseName) && !flakeSettings.acceptFlakeConfig) {
             bool trusted = false;
             auto trustedList = readTrustedList();
