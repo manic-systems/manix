@@ -1,3 +1,9 @@
+# Manix
+
+Manix is a downstream distribution of Nix. It includes customizations and additional features built for our specific needs at Manic Systems.
+
+Original README below.
+
 # Nix
 
 [![Open Collective supporters](https://opencollective.com/nixos/tiers/supporter/badge.svg?label=Supporters&color=brightgreen)](https://opencollective.com/nixos)
