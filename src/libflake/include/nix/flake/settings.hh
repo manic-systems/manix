@@ -38,6 +38,15 @@ struct Settings : public Config
         true,
         Xp::Flakes};
 
+    Setting<bool> rejectFlakeConfig{
+        this,
+        false,
+        "reject-flake-config",
+        "Whether to reject nix configuration from a flake without prompting.",
+        {},
+        true,
+        Xp::Flakes};
+
     Setting<std::string> commitLockFileSummary{
         this,
         "",
