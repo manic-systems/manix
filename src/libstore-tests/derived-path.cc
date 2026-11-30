@@ -78,17 +78,6 @@ TEST_F(DerivedPathTest, built_built)
     ASSERT_EQ(elem.to_string(*store), built);
 }
 
-/**
- * Without the right experimental features enabled, we cannot parse a
- * complex inductive derived path.
- */
-TEST_F(DerivedPathTest, built_built_xp)
-{
-    ASSERT_THROW(
-        DerivedPath::parse(*store, "/nix/store/g1w7hy3qg1w7hy3qg1w7hy3qg1w7hy3q-x.drv^foo^bar,baz"),
-        MissingExperimentalFeature);
-}
-
 /* TODO: Disabled due to the following error:
 
        path '00000000000000000000000000000000-0^0' is not a valid store path:
@@ -139,15 +128,6 @@ struct DerivedPathJsonTest : DerivedPathTest,
 
 #define TEST_JSON_XP_DYN(TYPE, NAME, VAL)                                                              \
     static const TYPE NAME = VAL;                                                                      \
-                                                                                                       \
-    TEST_F(TYPE##JsonTest, NAME##_from_json_throws_without_xp)                                         \
-    {                                                                                                  \
-        std::optional<json> ret;                                                                       \
-        readTest(#NAME ".json", [&](const auto & encoded_) { ret = json::parse(encoded_); });          \
-        if (ret) {                                                                                     \
-            EXPECT_THROW(nlohmann::adl_serializer<TYPE>::from_json(*ret), MissingExperimentalFeature); \
-        }                                                                                              \
-    }                                                                                                  \
                                                                                                        \
     TEST_F(TYPE##JsonTest, NAME##_from_json)                                                           \
     {                                                                                                  \

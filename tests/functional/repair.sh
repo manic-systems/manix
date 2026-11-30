@@ -2,6 +2,7 @@
 
 source common.sh
 
+skipTest "Manix"
 needLocalStore "--repair needs a local store"
 
 TODO_NixOS

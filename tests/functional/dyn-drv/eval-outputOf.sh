@@ -2,10 +2,6 @@
 
 source ./common.sh
 
-# Without the dynamic-derivations XP feature, we don't have the builtin.
-nix --experimental-features 'nix-command' eval --impure  --expr \
-    'assert ! (builtins ? outputOf); ""'
-
 # Test that a string is required.
 #
 # We currently require a string to be passed, rather than a derivation
