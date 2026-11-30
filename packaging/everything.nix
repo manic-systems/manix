@@ -75,7 +75,7 @@ let
 
 in
 stdenv.mkDerivation (finalAttrs: {
-  pname = "nix";
+  pname = "manix";
   version = nix-cli.version;
 
   strictDeps = true;
