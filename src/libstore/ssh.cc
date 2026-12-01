@@ -153,7 +153,11 @@ static OsStringMap createSSHEnv()
     // Technically, we don't need that, and we could reinvoke ourselves to print
     // "started". Self-reinvocation is tricky with library consumers, but mostly
     // solved; refer to the development history of nixExePath in libstore/globals.cc.
+#if (defined(__linux__) || defined(__FreeBSD__)) && defined(EXTERNAL_HELPER_SHELL)
+    env.insert_or_assign(OS_STR("SHELL"), EXTERNAL_HELPER_SHELL);
+#else
     env.insert_or_assign(OS_STR("SHELL"), shProgram().native());
+#endif
 
     return env;
 }
