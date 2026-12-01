@@ -172,6 +172,11 @@ endif
 configdata_pub.set('NIX_WITH_AWS_AUTH', s3_aws_auth.enabled().to_int())
 
 busybox = find_program(get_option('sandbox-shell'), required : false)
+extSh = find_program(get_option('external-helper-shell'), required : false)
+
+if extSh.found()
+  configdata_priv.set_quoted('EXTERNAL_HELPER_SHELL', extSh.full_path())
+endif
 
 if get_option('embedded-sandbox-shell')
   configdata_priv.set_quoted('SANDBOX_SHELL', '__embedded_sandbox_shell__')

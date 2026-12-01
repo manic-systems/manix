@@ -98,6 +98,9 @@ mkMesonLibrary (finalAttrs: {
   ]
   ++ lib.optionals withSandboxShell [
     (lib.mesonOption "sandbox-shell" sandboxShell)
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isLinux [
+    (lib.mesonOption "external-helper-shell" "${busybox-sandbox-shell}/bin/sh")
   ];
 
   meta = {
