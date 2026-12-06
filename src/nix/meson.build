@@ -125,6 +125,7 @@ nix_sources = [ config_priv_h ] + files(
   'store-repair.cc',
   'store-submit-output.cc',
   'store.cc',
+  'system.cc',
   'upgrade-nix.cc',
   'verify.cc',
   'version.cc',
