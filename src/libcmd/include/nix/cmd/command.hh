@@ -455,4 +455,34 @@ struct MixPrintOutPaths : virtual Args
     void printOutPathsMaybe(const BuiltPaths & paths, ref<Store> store);
 };
 
+/* A command that operates on exactly one "activatable" */
+struct ActivatableCommand : public InstallableCommand
+{
+    ActivatableCommand(std::string activationPackageAttrPath);
+    std::string activationPackageAttrPath;
+    StorePath buildActivatable(ref<Store> store, ref<Installable> installable, bool dryRun = false);
+
+    // user entrypoint
+    virtual void runActivatable(ref<Store> store, ref<Installable> installable) = 0;
+
+    void run(ref<Store> store, ref<Installable> installable) override;
+};
+
+template<class ActivatableCommand>
+struct ActivatableBuildCommand : ActivatableCommand, MixDryRun, MixPrintOutPaths, MixOutLinkByDefault
+{
+    ActivatableBuildCommand();
+    void runActivatable(nix::ref<Store>, ref<Installable> installable) override;
+};
+
+/* A command that manages the activation of exactly one "activatable" */
+template<class ActivatableCommand>
+struct ActivationCommand : ActivatableCommand
+{
+public:
+    ActivationCommand(std::string activationType, std::string selfCommandName);
+    const std::string activationType;
+    const std::string selfCommandName;
+};
+
 } // namespace nix

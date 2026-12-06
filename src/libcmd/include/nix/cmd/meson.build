@@ -3,6 +3,7 @@
 include_dirs = [ include_directories('../..') ]
 
 headers = files(
+  'activatables.hh',
   'built-path.hh',
   'command-installable-value.hh',
   'command.hh',

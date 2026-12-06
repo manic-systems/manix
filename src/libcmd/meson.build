@@ -73,6 +73,7 @@ config_priv_h = configure_file(
 subdir('nix-meson-build-support/common')
 
 sources = files(
+  'activatables.cc',
   'built-path.cc',
   'command-installable-value.cc',
   'command.cc',
